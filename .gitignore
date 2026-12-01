@@ -1,7 +1,7 @@
-
 # Environment variables and secrets
 .env
 .env.*
+!.env.example
 
 # Temporary files
 *.log
@@ -18,3 +18,13 @@ node_modules/
 
 # VS Code personal settings
 .vscode/
+
+# Dependencies
+vendor/
+
+# Runtime uploads
+uploads/submissions/*
+!uploads/submissions/.gitkeep
+
+uploads/messages/*
+!uploads/messages/.gitkeep
