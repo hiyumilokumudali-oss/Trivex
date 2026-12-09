@@ -1,7 +1,16 @@
-<?php
-/** Shared auth starter. Member 01 coordinates the final session contract with Member 02. */
-if (session_status() === PHP_SESSION_NONE) session_start();
 
+<?php
+/**
+ * Shared TRIVEX authentication and session management.
+ */
+
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
+/**
+ * Check whether a user is logged in.
+ */
 function requireLogin(): void
 {
     if (empty($_SESSION['user_id'])) {
@@ -10,12 +19,43 @@ function requireLogin(): void
     }
 }
 
+/**
+ * Check whether the logged-in user has an allowed role.
+ */
 function requireRole(string ...$roles): void
 {
     requireLogin();
-    $role = $_SESSION['role_name'] ?? '';
-    if (!in_array($role, $roles, true)) {
+
+    $userRole = $_SESSION['role_name'] ?? '';
+
+    if (!in_array($userRole, $roles, true)) {
         http_response_code(403);
         exit('You are not authorised to access this page.');
     }
+}
+
+/**
+ * Redirect authenticated users to their role-specific dashboard.
+ */
+function redirectToDashboard(string $role): void
+{
+    switch ($role) {
+
+        case 'Client':
+            // TODO: REPLACE WITH CLIENT DASHBOARD FILE PATH
+            $dashboardPath = '/REPLACE_CLIENT_DASHBOARD_PATH';
+            break;
+
+        case 'Freelancer':
+            // TODO: REPLACE WITH FREELANCER DASHBOARD FILE PATH
+            $dashboardPath = '/REPLACE_FREELANCER_DASHBOARD_PATH';
+            break;
+
+        default:
+            http_response_code(403);
+            exit('This account cannot access the public dashboard.');
+    }
+
+    header('Location: ' . $dashboardPath);
+    exit;
 }
