@@ -4,6 +4,7 @@
  * Shared TRIVEX authentication and session management.
  */
 
+// Start session if it has not already started.
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
@@ -42,13 +43,11 @@ function redirectToDashboard(string $role): void
     switch ($role) {
 
         case 'Client':
-            // TODO: REPLACE WITH CLIENT DASHBOARD FILE PATH
-            $dashboardPath = '/REPLACE_CLIENT_DASHBOARD_PATH';
+            $dashboardPath = '/frontend/client/dashboard.php';
             break;
 
         case 'Freelancer':
-            // TODO: REPLACE WITH FREELANCER DASHBOARD FILE PATH
-            $dashboardPath = '/REPLACE_FREELANCER_DASHBOARD_PATH';
+            $dashboardPath = '/freelancer/dashboard.php';
             break;
 
         default:
