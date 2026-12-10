@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 $pageTitle = 'Manager Dashboard';
 require_once __DIR__ . '/_layout.php';
 
@@ -18,30 +18,47 @@ $statusRows = [];
 
 if ($pdo instanceof PDO) {
     try {
-        $kpiStmt = $pdo->query("
-            SELECT
-                (SELECT COUNT(*) FROM Users) AS total_users,
-                (SELECT COUNT(*) FROM Projects) AS total_projects,
-                (SELECT COUNT(*) FROM Projects WHERE Status = 'Open') AS open_projects,
-                (SELECT COUNT(*) FROM Projects WHERE Status IN ('In Progress', 'Submitted', 'Revision Requested', 'Approved')) AS active_projects,
-                (SELECT COUNT(*) FROM Projects WHERE Status = 'Completed') AS completed_projects,
-                (SELECT COUNT(*) FROM Proposals) AS total_proposals,
-                (SELECT COALESCE(SUM(Amount), 0) FROM Payments WHERE PaymentStatus = 'Completed') AS demo_revenue
-        ");
+        // Primary query using Manager SQL Views
+        $kpiStmt = $pdo->query("SELECT * FROM dbo.vw_ManagerDashboardKpis");
         $row = $kpiStmt->fetch();
         if ($row) {
             $kpis = $row;
         }
 
         $statusStmt = $pdo->query("
-            SELECT Status, COUNT(*) AS ProjectCount, COALESCE(SUM(Budget), 0) AS DemoBudget
-            FROM Projects
-            GROUP BY Status
+            SELECT Status, ProjectCount, DemoBudget
+            FROM dbo.vw_ManagerProjectsByStatus
             ORDER BY ProjectCount DESC
         ");
         $statusRows = $statusStmt->fetchAll();
-    } catch (Throwable $e) {
-        $dbError = 'Analytics query failed. Verify TrivexDB schema tables exist.';
+    } catch (Throwable $viewErr) {
+        // Fallback to direct table queries if views are not yet created on TrivexDB
+        try {
+            $kpiStmt = $pdo->query("
+                SELECT
+                    (SELECT COUNT(*) FROM Users) AS total_users,
+                    (SELECT COUNT(*) FROM Projects) AS total_projects,
+                    (SELECT COUNT(*) FROM Projects WHERE Status = 'Open') AS open_projects,
+                    (SELECT COUNT(*) FROM Projects WHERE Status IN ('In Progress', 'Submitted', 'Revision Requested', 'Approved')) AS active_projects,
+                    (SELECT COUNT(*) FROM Projects WHERE Status = 'Completed') AS completed_projects,
+                    (SELECT COUNT(*) FROM Proposals) AS total_proposals,
+                    (SELECT COALESCE(SUM(Amount), 0) FROM Payments WHERE PaymentStatus = 'Completed') AS demo_revenue
+            ");
+            $row = $kpiStmt->fetch();
+            if ($row) {
+                $kpis = $row;
+            }
+
+            $statusStmt = $pdo->query("
+                SELECT Status, COUNT(*) AS ProjectCount, COALESCE(SUM(Budget), 0) AS DemoBudget
+                FROM Projects
+                GROUP BY Status
+                ORDER BY ProjectCount DESC
+            ");
+            $statusRows = $statusStmt->fetchAll();
+        } catch (Throwable $e) {
+            $dbError = 'Analytics query failed. Verify TrivexDB schema tables exist.';
+        }
     }
 }
 
@@ -57,7 +74,7 @@ require_once __DIR__ . '/../includes/header.php';
       </div>
       <div>
         <span class="badge-readonly">Read-Only Role</span>
-        <a class="button button-primary" href="/index.php">Home</a>
+        <a class="button button-primary" href="../index.php">Home</a>
       </div>
     </div>
 
