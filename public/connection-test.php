@@ -10,7 +10,8 @@ try {
 } catch (Throwable $ex) {
     http_response_code(500);
     $ok = false;
-    $message = $ex->getMessage();
+    error_log($ex->getMessage());
+    $message = 'Database connection failed. Please check the server configuration.';
     $dbName = '';
 }
 ?>
