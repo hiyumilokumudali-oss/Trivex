@@ -12,10 +12,9 @@ $errorMessage = '';
 |--------------------------------------------------------------------------
 | STAFF DASHBOARD PATHS
 |--------------------------------------------------------------------------
-| Replace these paths when your team confirms the actual dashboard files.
 */
-$adminDashboard = '/REPLACE_ADMIN_DASHBOARD_PATH';
-$managerDashboard = '/REPLACE_MANAGER_DASHBOARD_PATH';
+$adminDashboard = '/admin/dashboard.php';
+$managerDashboard = '/manager/dashboard.php';
 
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
